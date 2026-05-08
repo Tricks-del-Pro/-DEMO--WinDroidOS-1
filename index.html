@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WinDroidOS 1 (Version de prueba)</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: white;
+    }
+    .desktop { height: calc(100vh - 52px); padding: 30px; position: relative; }
+    .icon {
+      width: 90px; text-align: center; color: white; cursor: pointer; margin: 15px;
+      display: inline-flex; flex-direction: column; align-items: center;
+    }
+    .icon:hover { transform: scale(1.12); }
+    .icon img { width: 58px; height: 58px; margin-bottom: 6px; border-radius: 14px; }
+
+    .taskbar {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 52px;
+      background: rgba(10, 10, 25, 0.95); backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center; z-index: 10000;
+    }
+    .start-btn {
+      width: 42px; height: 42px;
+      background: url('https://img.icons8.com/fluency/48/android-os.png') center/32px no-repeat;
+      border-radius: 10px; cursor: pointer;
+    }
+    #clock { position: absolute; right: 20px; font-size: 15px; }
+
+    .window {
+      position: absolute; background: #16213e; border: 1px solid #4a9eff;
+      border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      overflow: hidden; display: none; flex-direction: column;
+      min-width: 720px; min-height: 520px;
+    }
+    .title-bar {
+      background: #0f1a2e; padding: 10px 15px; display: flex;
+      justify-content: space-between; align-items: center; cursor: move;
+    }
+    .close-btn {
+      background: #ff5f57; width: 26px; height: 26px; border: none;
+      border-radius: 50%; color: white; font-size: 18px; cursor: pointer;
+    }
+    .window-content { flex: 1; padding: 15px; overflow: auto; background: #0a0a1f; }
+
+    #app-drawer {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 0;
+      background: rgba(15,15,35,0.98); transition: height 0.4s ease;
+      overflow: hidden; z-index: 9999; padding: 20px; border-top: 1px solid #4a9eff;
+    }
+  </style>
+</head>
+<body>
+WinDroid 1 (Recuerda es una DEMO version de prueba)
+
+  <div class="desktop" id="desktop"></div>
+
+  <div class="taskbar">
+    <div class="start-btn" onclick="toggleDrawer()"></div>
+    <div id="clock"></div>
+  </div>
+
+  <!-- App Drawer -->
+  <div id="app-drawer">
+    <h2>📱 Todas las Apps</h2>
+    <div id="drawer-apps" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(85px,1fr)); gap:15px;"></div>
+  </div>
+
+  <!-- ==================== VENTANAS ==================== -->
+  <!-- YouTube -->
+  <div class="window" id="window-youtube" style="width:900px;height:580px;top:60px;left:150px;">
+    <div class="title-bar"><span>YouTube</span><button class="close-btn" onclick="closeWindow('youtube')">✕</button></div>
+    <div class="window-content">
+      <h2>Mini YouTube</h2>
+      <div id="yt-videos"></div>
+      <br>
+      <a href="https://youtube.com" target="_blank" style="color:#ff0000;font-size:18px;">▶️ Abrir YouTube Real</a>
+    </div>
+  </div>
+
+  <!-- WhatsApp -->
+  <div class="window" id="window-whatsapp" style="width:800px;height:620px;top:80px;left:200px;">
+    <div class="title-bar"><span>WhatsApp</span><button class="close-btn" onclick="closeWindow('whatsapp')">✕</button></div>
+    <div class="window-content">
+      <h2>Chat con IA</h2>
+      <div id="chat" style="height:400px;overflow-y:auto;border:1px solid #333;padding:10px;margin-bottom:10px;"></div>
+      <input type="text" id="chat-input" placeholder="Escribe un mensaje..." style="width:70%;padding:10px;" onkeypress="if(event.key==='Enter') sendMessage()">
+      <button onclick="sendMessage()">Enviar</button>
+      <br><br>
+      <a href="https://web.whatsapp.com" target="_blank" style="color:#25D366;font-size:18px;">💬 Abrir WhatsApp Real</a>
+    </div>
+  </div>
+
+  <!-- Play Store -->
+  <div class="window" id="window-playstore" style="width:850px;height:580px;top:100px;left:180px;">
+    <div class="title-bar"><span>Play Store</span><button class="close-btn" onclick="closeWindow('playstore')">✕</button></div>
+    <div class="window-content">
+      <h2>🎮 Apps y Juegos Disponibles</h2>
+      <div id="store-apps"></div>
+      <br>
+      <a href="https://play.google.com" target="_blank" style="color:#0F9D58;font-size:18px;">🛒 Abrir Play Store Real</a>
+    </div>
+  </div>
+
+  <!-- Instagram, Gmail, Cámara, Archivos (mantengo las tuyas) -->
+  <div class="window" id="window-instagram" style="width:800px;height:580px;top:70px;left:250px;">
+    <div class="title-bar"><span>Instagram</span><button class="close-btn" onclick="closeWindow('instagram')">✕</button></div>
+    <div class="window-content" style="text-align:center;">
+      <h2>Mini Instagram</h2>
+      <img src="https://source.unsplash.com/random/600x400/?nature" style="width:90%;border-radius:12px;margin:10px;">
+      <img src="https://source.unsplash.com/random/600x400/?city" style="width:90%;border-radius:12px;margin:10px;">
+      <br><br>
+      <a href="https://instagram.com" target="_blank" style="color:#E1306C;font-size:18px;">📸 Abrir Instagram Real</a>
+    </div>
+  </div>
+
+  <div class="window" id="window-gmail" style="width:850px;height:550px;top:90px;left:200px;">
+    <div class="title-bar"><span>Gmail</span><button class="close-btn" onclick="closeWindow('gmail')">✕</button></div>
+    <div class="window-content">
+      <h2>Correos Recibidos</h2>
+      <ul style="list-style:none;">
+        <li style="padding:12px;background:#1e2a4d;margin:8px 0;border-radius:8px;">🔥 Oferta: 50% en Amazon - Solo hoy</li>
+        <li style="padding:12px;background:#1e2a4d;margin:8px 0;border-radius:8px;">📢 Netflix: Tu prueba gratis termina pronto</li>
+      </ul>
+      <br>
+      <a href="https://mail.google.com" target="_blank" style="color:#EA4335;font-size:18px;">✉️ Abrir Gmail Real</a>
+    </div>
+  </div>
+
+  <div class="window" id="window-camera" style="width:820px;height:620px;top:60px;left:180px;">
+    <div class="title-bar"><span>Cámara</span><button class="close-btn" onclick="closeWindow('camera')">✕</button></div>
+    <div class="window-content">
+      <video id="video" width="100%" height="400" autoplay></video>
+      <button onclick="takePhoto()" style="background:#4CAF50;color:white;">📸 Tomar Foto</button>
+      <canvas id="canvas" style="display:none;"></canvas>
+      <div id="album"></div>
+    </div>
+  </div>
+
+  <div class="window" id="window-files" style="width:850px;height:580px;top:70px;left:220px;">
+    <div class="title-bar"><span>Explorador de Archivos</span><button class="close-btn" onclick="closeWindow('files')">✕</button></div>
+    <div class="window-content">
+      <h2>Mis Archivos</h2>
+      <ul style="list-style:none;">
+        <li>📁 Documentos</li><li>📁 Imágenes</li><li>📁 Descargas</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // ==================== SISTEMA DE APPS ====================
+    let installedApps = [
+      {id: 'youtube', name: 'YouTube', icon: 'https://img.icons8.com/fluency/96/youtube-play.png'},
+      {id: 'whatsapp', name: 'WhatsApp', icon: 'https://img.icons8.com/fluency/96/whatsapp.png'},
+      {id: 'playstore', name: 'Play Store', icon: 'https://img.icons8.com/fluency/96/google-play.png'},
+      {id: 'instagram', name: 'Instagram', icon: 'https://img.icons8.com/fluency/96/instagram-new.png'},
+      {id: 'gmail', name: 'Gmail', icon: 'https://img.icons8.com/fluency/96/gmail.png'},
+      {id: 'camera', name: 'Cámara', icon: 'https://img.icons8.com/fluency/96/camera.png'},
+      {id: 'files', name: 'Archivos', icon: 'https://img.icons8.com/fluency/96/folder.png'}
+    ];
+
+    const availableApps = [
+      {id: 'tictactoe', name: 'Tres en Raya', icon: 'https://img.icons8.com/fluency/96/tic-tac-toe.png'},
+      {id: 'calculator', name: 'Calculadora', icon: 'https://img.icons8.com/fluency/96/calculator.png'},
+      {id: 'notes', name: 'Notas', icon: 'https://img.icons8.com/fluency/96/notepad.png'}
+    ];
+
+    function renderDesktop() {
+      const desktop = document.getElementById('desktop');
+      desktop.innerHTML = '';
+      installedApps.forEach(app => {
+        const div = document.createElement('div');
+        div.className = 'icon';
+        div.innerHTML = `<img src="${app.icon}"><div>${app.name}</div>`;
+        div.onclick = () => openApp(app.id);
+        desktop.appendChild(div);
+      });
+    }
+
+    function renderDrawer() {
+      const container = document.getElementById('drawer-apps');
+      container.innerHTML = '';
+      [...installedApps, ...availableApps].forEach(app => {
+        const div = document.createElement('div');
+        div.style.textAlign = 'center';
+        div.innerHTML = `<img src="${app.icon}" width="56" style="border-radius:12px"><div style="font-size:13px;margin-top:5px">${app.name}</div>`;
+        div.onclick = () => { openApp(app.id); toggleDrawer(); };
+        container.appendChild(div);
+      });
+    }
+
+    // ==================== PLAY STORE ====================
+    function loadStore() {
+      const container = document.getElementById('store-apps');
+      container.innerHTML = '';
+      availableApps.forEach(app => {
+        if (!installedApps.find(a => a.id === app.id)) {
+          const div = document.createElement('div');
+          div.style = 'display:flex;align-items:center;margin:12px 0;padding:10px;background:#1e2a4d;border-radius:10px;';
+          div.innerHTML = `
+            <img src="${app.icon}" width="48">
+            <div style="margin-left:15px;flex:1"><b>${app.name}</b></div>
+            <button onclick="installApp('${app.id}')" style="background:#0F9D58;color:white;padding:8px 20px;border-radius:8px;">Instalar</button>
+          `;
+          container.appendChild(div);
+        }
+      });
+    }
+
+    function installApp(appId) {
+      const app = availableApps.find(a => a.id === appId);
+      if (app) {
+        installedApps.push(app);
+        renderDesktop();
+        renderDrawer();
+        alert(`✅ ¡${app.name} se instaló correctamente!`);
+      }
+    }
+
+    // ==================== FUNCIONES BÁSICAS ====================
+    function openApp(app) {
+      const win = document.getElementById(`window-${app}`);
+      if (win) {
+        win.style.display = 'flex';
+        if (app === 'youtube') loadRandomVideos();
+        if (app === 'playstore') loadStore();
+        if (app === 'camera') startCamera();
+      }
+    }
+
+    function closeWindow(app) {
+      const win = document.getElementById(`window-${app}`);
+      if (win) win.style.display = 'none';
+    }
+
+    function toggleDrawer() {
+      const drawer = document.getElementById('app-drawer');
+      drawer.style.height = drawer.style.height === '75vh' ? '0' : '75vh';
+    }
+
+    // ==================== FUNCIONES EXISTENTES (mantengo las tuyas) ====================
+    setInterval(() => {
+      document.getElementById('clock').textContent = new Date().toLocaleTimeString('es-ES');
+    }, 1000);
+
+    function loadRandomVideos() {
+      const videos = ["https://www.youtube.com/embed/dQw4w9wgxcq","https://www.youtube.com/embed/3JZ_D3ELwOQ"];
+      let html = "";
+      videos.forEach(v => html += `<iframe width="100%" height="200" src="${v}" frameborder="0" allowfullscreen></iframe><br>`);
+      document.getElementById('yt-videos').innerHTML = html;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const chat = document.getElementById('chat');
+      if (!input.value) return;
+      chat.innerHTML += `<p><b>Tú:</b> ${input.value}</p>`;
+      setTimeout(() => {
+        chat.innerHTML += `<p><b>Grok:</b> ¡Hola desde WinDroidOS! 😊</p>`;
+        chat.scrollTop = chat.scrollHeight;
+      }, 700);
+      input.value = "";
+    }
+
+    let stream;
+    async function startCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        document.getElementById('video').srcObject = stream;
+      } catch (e) { alert("Permiso de cámara denegado"); }
+    }
+
+    function takePhoto() {
+      const video = document.getElementById('video');
+      const canvas = document.getElementById('canvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      const img = canvas.toDataURL('image/png');
+      document.getElementById('album').innerHTML += `<img src="${img}" width="150" style="margin:5px;border-radius:8px;">`;
+    }
+
+    // Hacer ventanas arrastrables
+    document.querySelectorAll('.window').forEach(win => {
+      const titleBar = win.querySelector('.title-bar');
+      let isDragging = false, x, y;
+      titleBar.addEventListener('mousedown', e => {
+        isDragging = true;
+        x = e.clientX - win.offsetLeft;
+        y = e.clientY - win.offsetTop;
+      });
+      document.addEventListener('mousemove', e => {
+        if (isDragging) {
+          win.style.left = (e.clientX - x) + 'px';
+          win.style.top = (e.clientY - y) + 'px';
+        }
+      });
+      document.addEventListener('mouseup', () => isDragging = false);
+    });
+
+    // Inicializar
+    renderDesktop();
+    renderDrawer();
+  </script>
+</body>
+</html>
